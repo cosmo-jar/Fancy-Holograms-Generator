@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Визуальный онлайн-генератор голограмм для Minecraft-плагина FancyHolograms. Градиенты, палитра, пресеты, рандомизатор с фиксацией параметров, живое превью на игровых фонах и готовые команды или YAML." />
+  <meta name="theme-color" content="#080a16" />
+  <title>Fancy Holograms Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Geologica:wght,CRSV,SHRP@300..700,0,0..100&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Living Breathing Aurora Layer -->
+  <div class="aurora" aria-hidden="true">
+    <div class="aurora__orb aurora__orb--cyan"></div>
+    <div class="aurora__orb aurora__orb--violet"></div>
+    <div class="aurora__orb aurora__orb--amber"></div>
+    <div class="aurora__grain"></div>
+  </div>
+
+  <!-- Ambient spores + periodic ASCII glitch art ("cosmo-jar", "Kenig Craft", pixel icons) -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Fixed Liquid-Glass Topbar (center receives docked 3D title on scroll) -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__left">
+        <a class="brand-mark-btn" href="#top" aria-label="Fancy Holograms Generator">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L21 7.2V16.8L12 22L3 16.8V7.2L12 2Z" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 6.8L16.6 9.4V14.6L12 17.2L7.4 14.6V9.4L12 6.8Z" fill="url(#logoGrad)"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="7" y1="7" x2="17" y2="17" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#67d4ff"/>
+                <stop offset="0.55" stop-color="#a78bfa"/>
+                <stop offset="1" stop-color="#ffbf69"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </a>
+        <button type="button" class="glass-pill icon-pill" id="soundToggle" title="Toggle UI sounds" aria-pressed="true">
+          <svg class="snd-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg class="snd-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="topbar__center" aria-hidden="true">
+        <span class="docked-title" id="dockedTitle">Fancy Holograms Generator</span>
+      </div>
+
+      <div class="topbar__actions">
+        <button type="button" class="glass-pill" id="themeToggle" title="Switch theme">
+          <svg class="ico-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="ico-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <span id="themeToggleLabel">Ночная</span>
+        </button>
+        <button type="button" class="glass-pill" id="langToggle" title="Switch language">RU</button>
+        <a class="glass-pill glass-pill--star" id="githubStarBtn" href="https://github.com/cosmo-jar/Fancy-Holograms-Generator" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 7.1-1.01L12 2z"/>
+          </svg>
+          <span data-i18n="starBtn">Звезда на GitHub</span>
+          <span class="star-count" id="starCount" hidden>0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="shell">
+    <!-- Cinematic 3D Scroll-Linked Hero Stage -->
+    <section class="hero" id="heroStage">
+      <div class="hero__3d-wrap">
+        <h1 class="hero__title grad-text" id="heroTitle" data-i18n="siteTitle">Fancy Holograms Generator</h1>
+      </div>
+      <p class="hero__lead" data-i18n="heroLead">
+        Собирайте текст, градиенты, фон, масштаб и видимость в реальном времени — заберите готовые команды или YAML для FancyHolograms.
+      </p>
+      <div class="hero__actions">
+        <button type="button" class="btn-glow btn-glow--primary" id="heroRandomizeBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+            <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+            <line x1="4" y1="4" x2="9" y2="9"/>
+          </svg>
+          <span data-i18n="quickRandomize">Сгенерировать стиль</span>
+        </button>
+        <div class="tool-strip">
+          <button type="button" class="btn-glass" id="undoBtn" disabled title="Ctrl+Z" data-i18n="undo">Назад</button>
+          <button type="button" class="btn-glass" id="redoBtn" disabled title="Ctrl+Y" data-i18n="redo">Вперёд</button>
+          <button type="button" class="btn-glass" id="shareBtn" data-i18n="shareLink">Ссылка</button>
+          <button type="button" class="btn-glass" id="saveSlotBtn" data-i18n="saveSlot">Сохранить</button>
+          <button type="button" class="btn-glass" id="loadSlotBtn" data-i18n="loadSlot">Загрузить</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workbench -->
+    <div class="workbench">
+      <!-- Left Sticky Column: Preview + Command Output -->
+      <aside class="stage-col">
+        <!-- Live Preview Panel (Real Minecraft screenshots!) -->
+        <section class="glass-card preview-panel reveal" aria-labelledby="previewHeading">
+          <div class="card__head">
+            <div class="card__title-row">
+              <span class="live-pulse" aria-hidden="true"></span>
+              <h2 id="previewHeading" class="grad-heading" data-i18n="previewTitle">Предпросмотр в игре</h2>
+            </div>
+            <div class="inline-controls">
+              <button type="button" class="chip-btn is-active" id="fontMcBtn" data-i18n="fontMc">Pixel</button>
+              <button type="button" class="chip-btn" id="fontCleanBtn" data-i18n="fontClean">Clean</button>
+              <button type="button" class="chip-btn" id="mockPapiBtn" data-i18n="mockPapi">Mock PAPI</button>
+            </div>
+          </div>
+
+          <div class="preview-stage" id="previewStage" tabindex="0" aria-label="Interactive hologram preview">
+            <div class="preview-vignette" aria-hidden="true"></div>
+            <div class="preview-floor-shadow" id="previewFloorShadow"></div>
+            <div class="preview-holo" id="previewHolo"></div>
+            <div class="preview-hud">
+              <span id="previewMetaLeft">TEXT · CENTER · 1.15×</span>
+              <span id="previewMetaRight" data-i18n="dragHint">Потяните, чтобы наклонить</span>
+            </div>
+          </div>
+
+          <div class="backdrop-section">
+            <span class="sub-label" data-i18n="backdropLabel">Фон превью</span>
+            <div class="backdrop-thumbs" id="backdropBar" role="group" aria-label="Preview backdrop"></div>
+          </div>
+        </section>
+
+        <!-- Command / YAML Output Panel -->
+        <section class="glass-card glass-card--deep output-panel reveal" aria-labelledby="outputHeading">
+          <div class="card__head">
+            <h2 id="outputHeading" class="grad-heading" data-i18n="secOutput">Готовые команды и YAML</h2>
+            <span class="meta-num" id="outputCount">0 команд</span>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn is-active" data-out="full" role="tab" data-i18n="outFull">Все команды</button>
+            <button type="button" class="tab-btn" data-out="edit" role="tab" data-i18n="outEditOnly">Только edit</button>
+            <button type="button" class="tab-btn" data-out="line" role="tab" data-i18n="outLine">Выбранная строка</button>
+            <button type="button" class="tab-btn" data-out="yaml" role="tab" data-i18n="outYaml">holograms.yml</button>
+          </div>
+
+          <div class="output-opts">
+            <label class="check-label" id="slashOptionWrap">
+              <input type="checkbox" id="includeSlashChk" checked />
+              <span data-i18n="includeSlash">Со слэшем /</span>
+            </label>
+            <div class="line-op-wrap" id="lineOpWrap" hidden>
+              <select id="lineOpSelect" class="field-input field-input--sm" aria-label="Line operation">
+                <option value="setLine">setLine</option>
+                <option value="addLine">addLine</option>
+                <option value="insertBefore">insertBefore</option>
+                <option value="insertAfter">insertAfter</option>
+                <option value="removeLine">removeLine</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="code-box" id="outputContainer"></div>
+          <div class="warn-banner" id="chatLimitWarn" hidden></div>
+
+          <div class="output-actions">
+            <button type="button" class="btn-glow btn-glow--primary" id="copyAllBtn" data-i18n="copyAll">Копировать всё</button>
+            <button type="button" class="btn-glass" id="downloadTxtBtn" data-i18n="downloadTxt">Скачать .txt</button>
+            <button type="button" class="btn-glass" id="downloadYamlBtn" data-i18n="downloadYaml">Скачать .yml</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Scrollable Controls Column -->
+      <div class="controls-col">
+        <!-- 1. Identity & Templates -->
+        <section class="glass-card reveal" aria-labelledby="identityHeading">
+          <div class="card__head">
+            <h2 id="identityHeading" class="grad-heading" data-i18n="secIdentity">Голограмма</h2>
+            <button type="button" class="chip-btn" id="resetBtn" data-i18n="reset">Сбросить</button>
+          </div>
+
+          <div class="grid-3">
+            <div class="field field--wide">
+              <label for="holoNameInput" data-i18n="lblName">Название (ID в плагине)</label>
+              <input type="text" id="holoNameInput" class="field-input mono" value="spawn_welcome" placeholder="spawn_welcome" spellcheck="false" autocomplete="off" />
+              <div class="field-hint" id="nameHint" data-i18n="nameHint">Без точек и пробелов (ограничение плагина)</div>
+              <div class="field-error" id="nameError" hidden>
+                <span id="nameErrorText"></span>
+                <button type="button" class="link-btn" id="fixNameBtn" data-i18n="fixName">Исправить</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lblType">Тип</label>
+              <div class="seg-tray" id="typeSelector">
+                <button type="button" class="seg-item is-active" data-type="TEXT">TEXT</button>
+                <button type="button" class="seg-item" data-type="ITEM">ITEM</button>
+                <button type="button" class="seg-item" data-type="BLOCK">BLOCK</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cmdPrefixSelect" data-i18n="lblPrefix">Команда</label>
+              <select id="cmdPrefixSelect" class="field-input mono">
+                <option value="holo">/holo</option>
+                <option value="hologram">/hologram</option>
+                <option value="fholo">/fholo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field mt-md">
+            <label data-i18n="lblTemplates">Готовые шаблоны</label>
+            <div class="template-strip" id="templateStrip"></div>
+          </div>
+        </section>
+
+        <!-- 2. Randomizer & Parameter Locks -->
+        <section class="glass-card reveal" aria-labelledby="randHeading">
+          <div class="card__head">
+            <h2 id="randHeading" class="grad-heading" data-i18n="secRandomizer">Рандомизатор и фиксация</h2>
+          </div>
+          <p class="section-note" data-i18n="randDesc">Закройте замок на группе параметров, чтобы оставить её нетронутой при генерации.</p>
+
+          <div class="field mt-sm">
+            <label data-i18n="randMode">Характер стиля</label>
+            <div class="seg-tray seg-tray--wrap" id="randModeTray">
+              <button type="button" class="seg-item is-active" data-mode="balanced" data-i18n="modeBalanced">Баланс</button>
+              <button type="button" class="seg-item" data-mode="neon" data-i18n="modeNeon">Неон</button>
+              <button type="button" class="seg-item" data-mode="minimal" data-i18n="modeMinimal">Минимал</button>
+              <button type="button" class="seg-item" data-mode="boldTitle" data-i18n="modeBoldTitle">Заголовок</button>
+              <button type="button" class="seg-item" data-mode="pastel" data-i18n="modePastel">Пастель</button>
+              <button type="button" class="seg-item" data-mode="chaos" data-i18n="modeChaos">Хаос</button>
+            </div>
+          </div>
+
+          <div class="lock-grid mt-sm" id="lockGrid"></div>
+        </section>
+
+        <!-- 3. Text Lines Editor -->
+        <section class="glass-card reveal" id="linesSection" aria-labelledby="linesHeading">
+          <div class="card__head">
+            <div class="card__title-row">
+              <h2 id="linesHeading" class="grad-heading" data-i18n="secLines">Строки текста</h2>
+              <span class="meta-num" id="linesCountBadge">0</span>
+            </div>
+            <button type="button" class="btn-glass btn-glass--sm" id="addLineBtn">+ <span data-i18n="addLine">Добавить строку</span></button>
+          </div>
+
+          <div class="lines-list" id="linesList"></div>
+          <p class="lines-tip" data-i18n="linesTip">Дважды кликните по строке, чтобы изменить чистый текст — градиент и стиль сохранятся автоматически.</p>
+
+          <div class="active-line-editor mt-md">
+            <div class="active-line-head">
+              <label for="activeLineInput">
+                <span data-i18n="editingLine">Редактируется строка</span>
+                <strong class="mono accent-text" id="activeLineNum">#1</strong>
+              </label>
+              <div class="inline-controls">
+                <button type="button" class="chip-btn" id="smallCapsBtn" data-i18n="smallCaps">ꜱᴍᴀʟʟ</button>
+                <button type="button" class="chip-btn" id="stripTagsBtn" data-i18n="stripTags">Очистить теги</button>
+              </div>
+            </div>
+            <textarea id="activeLineInput" class="field-input mono line-textarea" rows="2" spellcheck="false"></textarea>
+
+            <div class="format-bar">
+              <button type="button" class="fmt-key" data-fmt="bold" title="Bold (&l / <b>)"><strong>B</strong></button>
+              <button type="button" class="fmt-key" data-fmt="italic" title="Italic (&o / <i>)"><em>I</em></button>
+              <button type="button" class="fmt-key" data-fmt="underline" title="Underline (&n / <u>)"><u>U</u></button>
+              <button type="button" class="fmt-key" data-fmt="strike" title="Strikethrough (&m / <st>)"><s>S</s></button>
+              <button type="button" class="fmt-key" data-fmt="obf" title="Obfuscated (&k / <obf>)">K</button>
+              <button type="button" class="fmt-key" data-fmt="reset" title="Reset (&r / <reset>)">R</button>
+              <span class="bar-divider" aria-hidden="true"></span>
+              <div class="legacy-swatches" id="legacySwatches" aria-label="Minecraft legacy colors"></div>
+            </div>
+
+            <div class="papi-row">
+              <span class="papi-label" data-i18n="placeholders">PlaceholderAPI</span>
+              <div class="papi-chips" id="papiChips"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3b. Item Settings -->
+        <section class="glass-card reveal" id="itemSection" hidden aria-labelledby="itemHeading">
+          <div class="card__head">
+            <h2 id="itemHeading" class="grad-heading" data-i18n="secItem">Предмет (ITEM)</h2>
+          </div>
+          <p class="section-note" data-i18n="itemNote">
+            В FancyHolograms команда /holo edit &lt;id&gt; item берёт предмет прямо из вашей основной руки в игре.
+          </p>
+          <div class="material-grid mt-sm" id="itemMaterialGrid"></div>
+        </section>
+
+        <!-- 3c. Block Settings -->
+        <section class="glass-card reveal" id="blockSection" hidden aria-labelledby="blockHeading">
+          <div class="card__head">
+            <h2 id="blockHeading" class="grad-heading" data-i18n="secBlock">Блок (BLOCK)</h2>
+          </div>
+          <div class="field">
+            <label for="blockMaterialInput" data-i18n="blockLabel">Материал блока (Bukkit Material)</label>
+            <input type="text" id="blockMaterialInput" class="field-input mono" value="GRASS_BLOCK" placeholder="DIAMOND_BLOCK" spellcheck="false" />
+            <div class="field-hint" data-i18n="blockHint">Указывается в ВЕРХНЕМ РЕГИСТРЕ, например DIAMOND_BLOCK</div>
+          </div>
+          <div class="material-grid mt-sm" id="blockMaterialGrid"></div>
+        </section>
+
+        <!-- 4. Hex Palette & Gradients -->
+        <section class="glass-card reveal" id="colorsSection" aria-labelledby="colorsHeading">
+          <div class="card__head">
+            <h2 id="colorsHeading" class="grad-heading" data-i18n="secColors">Hex-палитра и градиенты</h2>
+            <button type="button" class="chip-btn" id="rollPaletteBtn" title="Random palette">↻</button>
+          </div>
+
+          <div class="seg-tray seg-tray--wrap" id="colorFormatTray">
+            <button type="button" class="seg-item is-active" data-cfmt="legacy_hex" data-i18n="formatLegacyHex">&amp;#RRGGBB (FancyHolograms)</button>
+            <button type="button" class="seg-item" data-cfmt="minimessage" data-i18n="formatMiniMessage">&lt;gradient&gt; / &lt;#RRGGBB&gt;</button>
+          </div>
+
+          <div class="color-picker-row mt-md">
+            <input type="color" id="singleColorPicker" class="color-well" value="#f89d6a" aria-label="Pick hex color" />
+            <input type="text" id="singleColorHex" class="field-input mono" value="#f89d6a" maxlength="8" spellcheck="false" aria-label="Hex value" />
+            <button type="button" class="btn-glass btn-glass--sm mono" id="copyHexBtn" title="Copy">&amp;#f89d6a</button>
+            <button type="button" class="btn-glass btn-glass--sm" id="insertHexBtn" data-i18n="insertHex">Вставить цвет</button>
+            <button type="button" class="btn-glow btn-glow--primary btn-glow--sm" id="applySolidLineBtn" data-i18n="applySolidLine">Покрасить строку</button>
+          </div>
+
+          <div class="recent-colors mt-sm" id="recentColorsWrap" hidden>
+            <span class="papi-label" data-i18n="recentColors">Недавние</span>
+            <div class="recent-row" id="recentColorsRow"></div>
+          </div>
+
+          <div class="grad-builder mt-md">
+            <div class="active-line-head">
+              <label data-i18n="lblGradient">Конструктор градиента</label>
+              <div class="inline-controls">
+                <button type="button" class="chip-btn" id="addGradStopBtn" data-i18n="addStop">+ Стоп</button>
+                <button type="button" class="chip-btn" id="reverseGradBtn" data-i18n="reverseStops">Реверс</button>
+              </div>
+            </div>
+            <div class="grad-preview-bar" id="gradPreviewBar"></div>
+            <div class="grad-stops" id="gradStops"></div>
+            <div class="grad-actions">
+              <button type="button" class="btn-glow btn-glow--primary btn-glow--sm" id="applyGradLineBtn" data-i18n="applyGradLine">К строке</button>
+              <button type="button" class="btn-glass btn-glass--sm" id="applyGradAllBtn" data-i18n="applyGradAll">Ко всем строкам</button>
+            </div>
+          </div>
+
+          <div class="presets-block mt-md">
+            <div class="active-line-head">
+              <label data-i18n="lblPresets">Пресеты цветов</label>
+              <div class="cat-filter" id="presetCatFilter">
+                <button type="button" class="chip-btn is-active" data-cat="all" data-i18n="allCats">Все</button>
+                <button type="button" class="chip-btn" data-cat="warm" data-i18n="catWarm">Тёплые</button>
+                <button type="button" class="chip-btn" data-cat="cool" data-i18n="catCool">Холодные</button>
+                <button type="button" class="chip-btn" data-cat="neon" data-i18n="catNeon">Неон</button>
+                <button type="button" class="chip-btn" data-cat="pastel" data-i18n="catPastel">Пастель</button>
+                <button type="button" class="chip-btn" data-cat="nature" data-i18n="catNature">Природа</button>
+                <button type="button" class="chip-btn" data-cat="mono" data-i18n="catMono">Моно</button>
+              </div>
+            </div>
+            <div class="preset-grid" id="presetGrid"></div>
+          </div>
+        </section>
+
+        <!-- 5. Complete FancyHolograms Parameters -->
+        <section class="glass-card reveal" aria-labelledby="paramsHeading">
+          <div class="card__head">
+            <h2 id="paramsHeading" class="grad-heading" data-i18n="secParams">Все параметры FancyHolograms</h2>
+          </div>
+
+          <div class="tabs" role="tablist" id="paramTabs">
+            <button type="button" class="tab-btn is-active" data-ptab="text" role="tab" data-i18n="tabText">Текст</button>
+            <button type="button" class="tab-btn" data-ptab="display" role="tab" data-i18n="tabDisplay">Display</button>
+            <button type="button" class="tab-btn" data-ptab="position" role="tab" data-i18n="tabPosition">Позиция и видимость</button>
+          </div>
+
+          <div class="param-pane" id="ptab-text">
+            <div class="grid-2">
+              <div class="field">
+                <label data-i18n="lblAlignment">Выравнивание</label>
+                <div class="seg-tray" id="alignmentTray">
+                  <button type="button" class="seg-item" data-align="LEFT">LEFT</button>
+                  <button type="button" class="seg-item is-active" data-align="CENTER">CENTER</button>
+                  <button type="button" class="seg-item" data-align="RIGHT">RIGHT</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label data-i18n="lblUpdateInterval">Интервал обновления PAPI</label>
+                <div class="interval-row">
+                  <input type="text" id="updateIntervalInput" class="field-input mono" value="5s" placeholder="never / 1s / 5s / 1m" />
+                  <div class="interval-chips">
+                    <button type="button" class="chip-btn" data-iv="never">off</button>
+                    <button type="button" class="chip-btn" data-iv="500ms">0.5s</button>
+                    <button type="button" class="chip-btn" data-iv="1s">1s</button>
+                    <button type="button" class="chip-btn" data-iv="5s">5s</button>
+                    <button type="button" class="chip-btn" data-iv="1m">1m</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="toggle-row mt-md">
+              <label class="switch-card">
+                <input type="checkbox" id="textShadowChk" checked />
+                <span class="switch-ui"></span>
+                <span data-i18n="lblTextShadow">Тень текста</span>
+              </label>
+              <label class="switch-card">
+                <input type="checkbox" id="seeThroughChk" />
+                <span class="switch-ui"></span>
+                <span data-i18n="lblSeeThrough">Сквозь блоки (seeThrough)</span>
+              </label>
+            </div>
+
+            <div class="field mt-md">
+              <label data-i18n="lblBackground">Фон голограммы</label>
+              <div class="seg-tray seg-tray--wrap" id="bgModeTray">
+                <button type="button" class="seg-item" data-bgmode="default" data-i18n="bgDefault">Стандарт</button>
+                <button type="button" class="seg-item" data-bgmode="transparent" data-i18n="bgTransparent">Прозрачный</button>
+                <button type="button" class="seg-item" data-bgmode="named" data-i18n="bgNamed">Named color</button>
+                <button type="button" class="seg-item" data-bgmode="hex" data-i18n="bgSolidHex">Hex (#RRGGBB)</button>
+                <button type="button" class="seg-item is-active" data-bgmode="argb" data-i18n="bgArgbHex">ARGB (#AARRGGBB)</button>
+              </div>
+
+              <div class="bg-controls mt-sm" id="bgNamedWrap" hidden>
+                <select id="bgNamedSelect" class="field-input mono"></select>
+              </div>
+              <div class="bg-controls mt-sm" id="bgColorWrap">
+                <input type="color" id="bgColorPicker" class="color-well" value="#0e1319" />
+                <input type="text" id="bgColorHexInput" class="field-input mono" value="#0e1319" maxlength="7" />
+              </div>
+              <div class="field mt-sm" id="bgAlphaWrap">
+                <div class="range-head">
+                  <label for="bgAlphaRange" data-i18n="lblBgAlpha">Прозрачность (Alpha)</label>
+                  <span class="meta-num" id="bgAlphaVal">145 / 255 (57%)</span>
+                </div>
+                <input type="range" id="bgAlphaRange" min="0" max="255" step="1" value="145" />
+              </div>
+            </div>
+          </div>
+
+          <div class="param-pane" id="ptab-display" hidden>
+            <div class="field">
+              <label data-i18n="lblBillboard">Billboard (поворот к игроку)</label>
+              <div class="seg-tray seg-tray--wrap" id="billboardTray">
+                <button type="button" class="seg-item is-active" data-bb="CENTER">CENTER</button>
+                <button type="button" class="seg-item" data-bb="FIXED">FIXED</button>
+                <button type="button" class="seg-item" data-bb="VERTICAL">VERTICAL</button>
+                <button type="button" class="seg-item" data-bb="HORIZONTAL">HORIZONTAL</button>
+              </div>
+            </div>
+
+            <div class="field mt-md">
+              <div class="range-head">
+                <label data-i18n="lblScale">Масштаб (Scale)</label>
+                <label class="check-label">
+                  <input type="checkbox" id="scaleUniformChk" checked />
+                  <span data-i18n="lblUniform">Одинаковый</span>
+                </label>
+              </div>
+              <div class="vec3-grid">
+                <div class="vec-item">
+                  <span>X</span>
+                  <input type="range" id="scaleXRange" min="0.2" max="4" step="0.05" value="1.15" />
+                  <input type="number" id="scaleXNum" class="field-input field-input--xs mono" step="0.05" value="1.15" />
+                </div>
+                <div class="vec-item">
+                  <span>Y</span>
+                  <input type="range" id="scaleYRange" min="0.2" max="4" step="0.05" value="1.15" />
+                  <input type="number" id="scaleYNum" class="field-input field-input--xs mono" step="0.05" value="1.15" />
+                </div>
+                <div class="vec-item">
+                  <span>Z</span>
+                  <input type="range" id="scaleZRange" min="0.2" max="4" step="0.05" value="1.15" />
+                  <input type="number" id="scaleZNum" class="field-input field-input--xs mono" step="0.05" value="1.15" />
+                </div>
+              </div>
+            </div>
+
+            <div class="field mt-md">
+              <label data-i18n="lblTranslate">Смещение (Translate)</label>
+              <div class="vec3-grid">
+                <div class="vec-item">
+                  <span>X</span>
+                  <input type="range" id="transXRange" min="-5" max="5" step="0.1" value="0" />
+                  <input type="number" id="transXNum" class="field-input field-input--xs mono" step="0.1" value="0" />
+                </div>
+                <div class="vec-item">
+                  <span>Y</span>
+                  <input type="range" id="transYRange" min="-5" max="5" step="0.1" value="0" />
+                  <input type="number" id="transYNum" class="field-input field-input--xs mono" step="0.1" value="0" />
+                </div>
+                <div class="vec-item">
+                  <span>Z</span>
+                  <input type="range" id="transZRange" min="-5" max="5" step="0.1" value="0" />
+                  <input type="number" id="transZNum" class="field-input field-input--xs mono" step="0.1" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2 mt-md">
+              <div class="field">
+                <div class="range-head">
+                  <label for="shadowRadiusRange" data-i18n="lblShadowRadius">Радиус тени (shadowRadius)</label>
+                  <span class="meta-num" id="shadowRadiusVal">0</span>
+                </div>
+                <input type="range" id="shadowRadiusRange" min="0" max="5" step="0.1" value="0" />
+              </div>
+              <div class="field">
+                <div class="range-head">
+                  <label for="shadowStrengthRange" data-i18n="lblShadowStrength">Сила тени (shadowStrength)</label>
+                  <span class="meta-num" id="shadowStrengthVal">1</span>
+                </div>
+                <input type="range" id="shadowStrengthRange" min="0" max="2" step="0.05" value="1" />
+              </div>
+            </div>
+
+            <div class="field mt-md">
+              <label class="switch-card">
+                <input type="checkbox" id="brightnessOverrideChk" />
+                <span class="switch-ui"></span>
+                <span data-i18n="lblBrightness">Своя яркость (brightness)</span>
+              </label>
+              <div class="grid-2 mt-sm" id="brightnessSliders" hidden>
+                <div class="field">
+                  <div class="range-head">
+                    <label for="brightBlockRange" data-i18n="lblBlockLight">Block light (0–15)</label>
+                    <span class="meta-num" id="brightBlockVal">15</span>
+                  </div>
+                  <input type="range" id="brightBlockRange" min="0" max="15" step="1" value="15" />
+                </div>
+                <div class="field">
+                  <div class="range-head">
+                    <label for="brightSkyRange" data-i18n="lblSkyLight">Sky light (0–15)</label>
+                    <span class="meta-num" id="brightSkyVal">15</span>
+                  </div>
+                  <input type="range" id="brightSkyRange" min="0" max="15" step="1" value="15" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="param-pane" id="ptab-position" hidden>
+            <div class="field">
+              <label data-i18n="lblPosMode">Размещение</label>
+              <div class="seg-tray seg-tray--wrap" id="posModeTray">
+                <button type="button" class="seg-item is-active" data-pos="here" data-i18n="posHere">На моей позиции (position)</button>
+                <button type="button" class="seg-item" data-pos="coords" data-i18n="posCoords">Точные координаты (moveTo)</button>
+              </div>
+            </div>
+
+            <div id="posHereOpts" class="mt-sm">
+              <label class="switch-card">
+                <input type="checkbox" id="centerBlockChk" />
+                <span class="switch-ui"></span>
+                <span data-i18n="posCenter">Центрировать на блоке (center)</span>
+              </label>
+            </div>
+
+            <div id="posCoordsOpts" class="grid-4 mt-sm" hidden>
+              <div class="field">
+                <label for="posWorldInput" data-i18n="lblWorld">Мир</label>
+                <input type="text" id="posWorldInput" class="field-input mono" value="world" />
+              </div>
+              <div class="field">
+                <label for="posXInput">X</label>
+                <input type="number" id="posXInput" class="field-input mono" step="0.5" value="0" />
+              </div>
+              <div class="field">
+                <label for="posYInput">Y</label>
+                <input type="number" id="posYInput" class="field-input mono" step="0.5" value="64" />
+              </div>
+              <div class="field">
+                <label for="posZInput">Z</label>
+                <input type="number" id="posZInput" class="field-input mono" step="0.5" value="0" />
+              </div>
+            </div>
+
+            <div class="grid-2 mt-md">
+              <div class="field">
+                <div class="range-head">
+                  <label for="yawRange" data-i18n="lblYaw">Поворот Yaw (°)</label>
+                  <span class="meta-num" id="yawVal">0°</span>
+                </div>
+                <input type="range" id="yawRange" min="-180" max="180" step="1" value="0" />
+              </div>
+              <div class="field">
+                <div class="range-head">
+                  <label for="pitchRange" data-i18n="lblPitch">Наклон Pitch (°)</label>
+                  <span class="meta-num" id="pitchVal">0°</span>
+                </div>
+                <input type="range" id="pitchRange" min="-90" max="90" step="1" value="0" />
+              </div>
+            </div>
+
+            <div class="field mt-md">
+              <label data-i18n="lblVisibility">Видимость</label>
+              <div class="seg-tray seg-tray--wrap" id="visibilityTray">
+                <button type="button" class="seg-item is-active" data-vis="ALL">ALL</button>
+                <button type="button" class="seg-item" data-vis="PERMISSION_REQUIRED">PERMISSION_REQUIRED</button>
+                <button type="button" class="seg-item" data-vis="MANUAL">MANUAL</button>
+              </div>
+              <div class="field-hint mono" id="permHint" hidden></div>
+            </div>
+
+            <div class="grid-2 mt-md">
+              <div class="field">
+                <label for="visDistInput" data-i18n="lblVisDist">Дистанция видимости (блоки)</label>
+                <input type="number" id="visDistInput" class="field-input mono" value="-1" min="-1" max="512" />
+                <div class="field-hint" data-i18n="visDistHint">-1 = значение по умолчанию из config.yml</div>
+              </div>
+              <div class="field">
+                <label for="linkedNpcInput" data-i18n="lblLinkedNpc">Связь с FancyNpcs</label>
+                <input type="text" id="linkedNpcInput" class="field-input mono" placeholder="NPC name" data-i18n-placeholder="npcPlaceholder" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer glass-footer">
+    <div class="footer__inner">
+      <div class="footer__credits">
+        <p>
+          <span data-i18n="creditsOriginal">Оригинальный плагин FancyHolograms</span>:
+          <a href="https://github.com/FancyInnovations/FancyPlugins" target="_blank" rel="noopener noreferrer">Oliver (de.oliver) / FancyInnovations</a>
+          · <a href="https://modrinth.com/plugin/fancyholograms" target="_blank" rel="noopener noreferrer">Modrinth</a>
+          · <a href="https://hangar.papermc.io/Oliver/FancyHolograms" target="_blank" rel="noopener noreferrer">Hangar</a>
+        </p>
+        <p>
+          <span data-i18n="creditsWeb">Веб-генератор создал</span>:
+          <a href="https://github.com/cosmo-jar" target="_blank" rel="noopener noreferrer"><strong>cosmo-jar</strong></a>
+          · <a href="https://github.com/cosmo-jar/Fancy-Holograms-Generator" target="_blank" rel="noopener noreferrer">Fancy-Holograms-Generator</a>
+        </p>
+      </div>
+      <div class="footer__version">
+        <span data-i18n="versionLabel">Версия сайта</span>:
+        <span class="ver-pill mono" id="footerVersion">v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

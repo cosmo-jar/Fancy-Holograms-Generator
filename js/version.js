@@ -1,0 +1,15 @@
+export const APP_META = {
+  name: 'Fancy Holograms Generator',
+  version: '1.0.0',
+  releaseDate: '2026-12-29',
+  pluginName: 'FancyHolograms',
+  pluginVersion: '2.13.1',
+  repoOwner: 'cosmo-jar',
+  repoName: 'Fancy-Holograms-Generator',
+  repoUrl: 'https://github.com/cosmo-jar/Fancy-Holograms-Generator',
+  authorUrl: 'https://github.com/cosmo-jar',
+  originalAuthor: 'Oliver (de.oliver) / FancyInnovations',
+  originalRepoUrl: 'https://github.com/FancyInnovations/FancyPlugins',
+  originalModrinthUrl: 'https://modrinth.com/plugin/fancyholograms',
+  originalHangarUrl: 'https://hangar.papermc.io/Oliver/FancyHolograms',
+};
